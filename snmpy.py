@@ -1360,7 +1360,7 @@ class SnmpV3MessageProcessor:
             return bytes(result)
             
         except Exception as e:
-            logger.error(f"Errore nel sostituire auth parameter: {e}")
+            logger.error(f"Error replacing auth parameter: {e}")
             # In caso di errore, restituisci il messaggio originale
             # (non sarà autenticato correttamente ma almeno non crasherà)
             return msg_bytes
@@ -1459,7 +1459,7 @@ class SnmpV3MessageProcessor:
             return bytes(result)
             
         except Exception as e:
-            logger.error(f"Errore nell'inserire auth parameter: {e}")
+            logger.error(f"Error inserting auth parameter: {e}")
             return msg_bytes
 
     def _rebuild_message_with_auth(self, msg_bytes: bytes, auth_param: bytes) -> bytes:
@@ -1503,7 +1503,7 @@ class SnmpV3MessageProcessor:
             return new_msg.encode()
             
         except Exception as e:
-            logger.error(f"Errore nella ricostruzione del messaggio: {e}")
+            logger.error(f"Error rebuilding message: {e}")
             return msg_bytes
 
     def _build_message(self, msg_flags: int, sec_params: SnmpV3SecurityParameters, 
@@ -1862,7 +1862,7 @@ class SnmpClient:
             self.v3_processor = SnmpV3MessageProcessor(v3_user)
             # Scopri l'engine ID
             if not self.v3_processor.discover_engine(host, port, timeout):
-                logger.warning("Impossibile scoprire l'engine ID. Le operazioni potrebbero fallire.")
+                logger.warning("Unable to discover engine ID. Operations may fail.")
     
     def _get_next_request_id(self) -> int:
         """Ottiene il prossimo ID di richiesta"""
@@ -1925,14 +1925,14 @@ class SnmpClient:
             
             # Verifica che sia una risposta alla nostra richiesta
             if response_pdu.request_id != request_id:
-                logger.warning(f"ID richiesta non corrispondente: atteso {request_id}, ricevuto {response_pdu.request_id}")
+                logger.warning(f"Request ID mismatch: expected {request_id}, received {response_pdu.request_id}")
                 return {}
             
             # Verifica lo stato di errore
             if response_pdu.error_status != 0:
                 error_message = SnmpError(response_pdu.error_status).name
                 error_index = response_pdu.error_index
-                logger.warning(f"Errore SNMP: {error_message} all'indice {error_index}")
+                logger.warning(f"SNMP error: {error_message} at index {error_index}")
                 return {}
             
             # Estrai i risultati
@@ -1943,7 +1943,7 @@ class SnmpClient:
             
             return results
         except Exception as e:
-            logger.error(f"Errore nella decodifica della risposta: {e}")
+            logger.error(f"Error decoding response: {e}")
             return {}
     
     def get_next(self, oid: str) -> Tuple[Optional[str], Optional[SnmpData]]:
@@ -1998,14 +1998,14 @@ class SnmpClient:
             
             # Verifica che sia una risposta alla nostra richiesta
             if response_pdu.request_id != request_id:
-                logger.warning(f"ID richiesta non corrispondente: atteso {request_id}, ricevuto {response_pdu.request_id}")
+                logger.warning(f"Request ID mismatch: expected {request_id}, received {response_pdu.request_id}")
                 return {}
             
             # Verifica lo stato di errore
             if response_pdu.error_status != 0:
                 error_message = SnmpError(response_pdu.error_status).name
                 error_index = response_pdu.error_index
-                logger.warning(f"Errore SNMP: {error_message} all'indice {error_index}")
+                logger.warning(f"SNMP error: {error_message} at index {error_index}")
                 return {}
             
             # Estrai i risultati
@@ -2016,13 +2016,13 @@ class SnmpClient:
             
             return results
         except Exception as e:
-            logger.error(f"Errore nella decodifica della risposta: {e}")
+            logger.error(f"Error decoding response: {e}")
             return {}
     
     def get_bulk(self, non_repeaters: int, max_repetitions: int, oids: List[str]) -> Dict[str, SnmpData]:
         """Esegue una richiesta SNMP GETBULK per più OID (SNMPv2c/v3)"""
         if self.version == SnmpVersion.V1:
-            logger.warning("GETBULK non è supportato in SNMPv1")
+            logger.warning("GETBULK is not supported in SNMPv1")
             return {}
         
         # Crea le varbind per ogni OID
@@ -2063,14 +2063,14 @@ class SnmpClient:
             
             # Verifica che sia una risposta alla nostra richiesta
             if response_pdu.request_id != request_id:
-                logger.warning(f"ID richiesta non corrispondente: atteso {request_id}, ricevuto {response_pdu.request_id}")
+                logger.warning(f"Request ID mismatch: expected {request_id}, received {response_pdu.request_id}")
                 return {}
             
             # Verifica lo stato di errore
             if response_pdu.error_status != 0:
                 error_message = SnmpError(response_pdu.error_status).name
                 error_index = response_pdu.error_index
-                logger.warning(f"Errore SNMP: {error_message} all'indice {error_index}")
+                logger.warning(f"SNMP error: {error_message} at index {error_index}")
                 return {}
             
             # Estrai i risultati
@@ -2081,7 +2081,7 @@ class SnmpClient:
             
             return results
         except Exception as e:
-            logger.error(f"Errore nella decodifica della risposta: {e}")
+            logger.error(f"Error decoding response: {e}")
             return {}
     
     def walk(self, base_oid: str) -> Dict[str, SnmpData]:
@@ -2111,7 +2111,7 @@ class SnmpClient:
     def bulk_walk(self, base_oid: str, max_repetitions: int = 10) -> Dict[str, SnmpData]:
         """Esegue una SNMP WALK usando GETBULK (più efficiente, solo SNMPv2c/v3)"""
         if self.version == SnmpVersion.V1:
-            logger.warning("GETBULK non è supportato in SNMPv1, uso GETNEXT")
+            logger.warning("GETBULK is not supported in SNMPv1, using GETNEXT")
             return self.walk(base_oid)
         
         results = {}
@@ -2197,19 +2197,19 @@ class SnmpClient:
             
             # Verifica che sia una risposta alla nostra richiesta
             if response_pdu.request_id != request_id:
-                logger.warning(f"ID richiesta non corrispondente: atteso {request_id}, ricevuto {response_pdu.request_id}")
+                logger.warning(f"Request ID mismatch: expected {request_id}, received {response_pdu.request_id}")
                 return False
             
             # Verifica lo stato di errore
             if response_pdu.error_status != 0:
                 error_message = SnmpError(response_pdu.error_status).name
                 error_index = response_pdu.error_index
-                logger.warning(f"Errore SNMP: {error_message} all'indice {error_index}")
+                logger.warning(f"SNMP error: {error_message} at index {error_index}")
                 return False
             
             return True
         except Exception as e:
-            logger.error(f"Errore nella decodifica della risposta: {e}")
+            logger.error(f"Error decoding response: {e}")
             return False
     
     def _send_receive(self, data: bytes) -> Optional[bytes]:
@@ -2226,14 +2226,14 @@ class SnmpClient:
                 
                 # Verifica che la risposta provenga dal server corretto
                 if addr[0] != self.host:
-                    logger.warning(f"Risposta ricevuta da {addr}, atteso {self.host}:{self.port}")
+                    logger.warning(f"Response received from {addr}, expected {self.host}:{self.port}")
                     continue
                 
                 return response
             except socket.timeout:
-                logger.warning(f"Timeout (tentativo {attempt + 1}/{self.retries + 1})")
+                logger.warning(f"Timeout (attempt {attempt + 1}/{self.retries + 1})")
             except Exception as e:
-                logger.error(f"Errore nella comunicazione: {e}")
+                logger.error(f"Communication error: {e}")
                 break
         
         return None
@@ -2319,7 +2319,7 @@ class UpsMonitor:
     
     def detect_ups_type(self) -> str:
         """Rileva il tipo di UPS basandosi sugli OID supportati"""
-        logger.info(f"Rilevamento tipo UPS per {self.host}...")
+        logger.info(f"Detecting UPS type for {self.host}...")
         
         # Prova tutti gli OID del modello
         for oid_set in self.all_oids:
@@ -2327,7 +2327,7 @@ class UpsMonitor:
             if model_oid:
                 model = self.get_value(model_oid)
                 if model is not None:
-                    logger.info(f"Modello UPS rilevato: {model}")
+                    logger.info(f"UPS model detected: {model}")
                     
                     # Determina il tipo di UPS
                     if any(oid.startswith("1.3.6.1.4.1.318") for oid in oid_set.values()):
@@ -2345,10 +2345,10 @@ class UpsMonitor:
             for param, oid in oid_set.items():
                 value = self.get_value(oid)
                 if value is not None:
-                    logger.info(f"Tipo UPS rilevato: {oid_set_name}")
+                    logger.info(f"UPS type detected: {oid_set_name}")
                     return oid_set_name
         
-        logger.warning("Impossibile determinare il tipo di UPS")
+        logger.warning("Unable to determine UPS type")
         return "Unknown"
     
     def get_value(self, oid: str) -> Optional[Any]:
@@ -2420,7 +2420,7 @@ class UpsMonitor:
     
     def monitor(self, interval: float = 5.0, duration: Optional[float] = None):
         """Monitora l'UPS per un periodo specificato"""
-        logger.info(f"Avvio monitoraggio UPS {self.host}...")
+        logger.info(f"Starting UPS monitoring {self.host}...")
         
         # Rileva il tipo di UPS
         ups_type = self.detect_ups_type()
@@ -2428,7 +2428,7 @@ class UpsMonitor:
         # Ottieni informazioni di base sull'UPS
         initial_info = self.get_ups_info()
         model = initial_info.get('model', 'Sconosciuto')
-        logger.info(f"Modello UPS: {model}")
+        logger.info(f"UPS model: {model}")
         
         start_time = time.time()
         while duration is None or time.time() - start_time < duration:
@@ -2510,15 +2510,15 @@ class UpsMonitor:
                 time.sleep(interval)
                 
             except KeyboardInterrupt:
-                logger.info("Monitoraggio interrotto dall'utente")
+                logger.info("Monitoring stopped by user")
                 break
             except Exception as e:
-                logger.error(f"Errore durante il monitoraggio: {e}")
+                logger.error(f"Error during monitoring: {e}")
                 time.sleep(interval)  # Attendi comunque prima di riprovare
     
     def walk_mib(self, base_oid: str = "1.3.6.1.2.1.33") -> Dict[str, Any]:
         """Esegue una SNMP WALK su un OID base (default: UPS-MIB)"""
-        logger.info(f"Esecuzione SNMP WALK su {base_oid}...")
+        logger.info(f"Running SNMP WALK on {base_oid}...")
         
         results = {}
         try:
@@ -2550,21 +2550,21 @@ class UpsMonitor:
                 else:
                     results[oid] = str(value)
             
-            logger.info(f"Trovati {len(results)} OID")
+            logger.info(f"Found {len(results)} OIDs")
             return results
         except Exception as e:
-            logger.error(f"Errore durante la SNMP WALK: {e}")
+            logger.error(f"Error during SNMP WALK: {e}")
             return {}
     
     def test_connection(self) -> bool:
         """Testa la connessione SNMP con l'UPS"""
-        logger.info(f"Test connessione SNMP a {self.host}:{self.port}")
+        logger.info(f"Testing SNMP connection to {self.host}:{self.port}")
         
         if self.version == SnmpVersion.V3:
-            logger.info(f"Usando SNMPv3 con utente '{self.v3_user.username}'")
+            logger.info(f"Using SNMPv3 with user '{self.v3_user.username}'")
             logger.info(f"Auth: {self.v3_user.auth_protocol.value}, Priv: {self.v3_user.priv_protocol.value}")
         else:
-            logger.info(f"Usando SNMPv{self.version} con community '{self.community}'")
+            logger.info(f"Using SNMPv{self.version} with community '{self.community}'")
         
         # Verifica connettività di base
         try:
@@ -2572,24 +2572,24 @@ class UpsMonitor:
             sock.settimeout(2)
             sock.sendto(b'\x00', (self.host, self.port))
             sock.close()
-            logger.info("Connettività di rete OK")
+            logger.info("Network connectivity OK")
         except Exception as e:
-            logger.error(f"ERRORE: Impossibile connettersi all'indirizzo {self.host}:{self.port}")
-            logger.error(f"Dettaglio errore: {e}")
+            logger.error(f"ERROR: Unable to connect to address {self.host}:{self.port}")
+            logger.error(f"Error detail: {e}")
             return False
         
         # Test SNMP di base
-        logger.info("Test SNMP di base...")
+        logger.info("Basic SNMP test...")
         
         # Prova a ottenere il sysDescr (OID comune a tutti i dispositivi SNMP)
         sys_descr_oid = "1.3.6.1.2.1.1.1.0"
         value = self.get_value(sys_descr_oid)
         
         if value is not None:
-            logger.info(f"Comunicazione SNMP OK: {value}")
+            logger.info(f"SNMP communication OK: {value}")
             return True
         else:
-            logger.error("ERRORE: Comunicazione SNMP fallita")
+            logger.error("ERROR: SNMP communication failed")
             return False
 
 class SnmpTrapSender:
@@ -2672,7 +2672,7 @@ class SnmpTrapSender:
         Invia un SNMP v1 Trap
         """
         if self.version != SnmpVersion.V1:
-            logger.error("send_v1_trap richiede version=SnmpVersion.V1")
+            logger.error("send_v1_trap requires version=SnmpVersion.V1")
             return False
         
         try:
@@ -2745,11 +2745,11 @@ class SnmpTrapSender:
             self._create_socket()
             self.socket.sendto(message, (self.trap_host, self.trap_port))
             
-            logger.info(f"SNMPv1 Trap inviato a {self.trap_host}:{self.trap_port}")
+            logger.info(f"SNMPv1 Trap sent to {self.trap_host}:{self.trap_port}")
             return True
             
         except Exception as e:
-            logger.error(f"Errore invio trap v1: {e}")
+            logger.error(f"Error sending v1 trap: {e}")
             return False
         finally:
             self._close_socket()
@@ -2770,7 +2770,7 @@ class SnmpTrapSender:
             True se inviato con successo
         """
         if self.version != SnmpVersion.V2C:
-            logger.error("send_v2c_trap richiede version=SnmpVersion.V2C")
+            logger.error("send_v2c_trap requires version=SnmpVersion.V2C")
             return False
         
         try:
@@ -2811,11 +2811,11 @@ class SnmpTrapSender:
             self._create_socket()
             self.socket.sendto(message_bytes, (self.trap_host, self.trap_port))
             
-            logger.info(f"SNMPv2c Trap inviato a {self.trap_host}:{self.trap_port}")
+            logger.info(f"SNMPv2c Trap sent to {self.trap_host}:{self.trap_port}")
             return True
             
         except Exception as e:
-            logger.error(f"Errore invio trap v2c: {e}")
+            logger.error(f"Error sending v2c trap: {e}")
             return False
         finally:
             self._close_socket()
@@ -2840,7 +2840,7 @@ class SnmpTrapSender:
             True se inviato con successo
         """
         if self.version != SnmpVersion.V3:
-            logger.error("send_v3_trap richiede version=SnmpVersion.V3")
+            logger.error("send_v3_trap requires version=SnmpVersion.V3")
             return False
         
         try:
@@ -2894,11 +2894,11 @@ class SnmpTrapSender:
             self._create_socket()
             self.socket.sendto(message_bytes, (self.trap_host, self.trap_port))
             
-            logger.info(f"SNMPv3 Trap inviato a {self.trap_host}:{self.trap_port}")
+            logger.info(f"SNMPv3 Trap sent to {self.trap_host}:{self.trap_port}")
             return True
             
         except Exception as e:
-            logger.error(f"Errore invio trap v3: {e}")
+            logger.error(f"Error sending v3 trap: {e}")
             return False
         finally:
             self._close_socket()
@@ -3009,7 +3009,7 @@ class SnmpTrapSender:
         }
         
         if trap_type not in trap_oids:
-            logger.error(f"Tipo trap UPS non riconosciuto: {trap_type}")
+            logger.error(f"Unrecognized UPS trap type: {trap_type}")
             return False
         
         # Prepara varbinds con info UPS
