@@ -1845,6 +1845,10 @@ class SnmpClient:
                  # Parametri comuni
                  timeout: float = 2.0, retries: int = 3):
         self.host = host
+        try:
+            self.host_ip = socket.getaddrinfo(host, None, socket.AF_INET)[0][4][0]
+        except socket.gaierror:
+            self.host_ip = host  # let sendto() raise a clear error when it's actually used
         self.port = port
         self.community = community
         self.version = version
@@ -2219,14 +2223,14 @@ class SnmpClient:
         for attempt in range(self.retries + 1):
             try:
                 # Invia la richiesta
-                self.socket.sendto(data, (self.host, self.port))
-                
+                self.socket.sendto(data, (self.host_ip, self.port))
+
                 # Ricevi la risposta
                 response, addr = self.socket.recvfrom(4096)
-                
+
                 # Verifica che la risposta provenga dal server corretto
-                if addr[0] != self.host:
-                    logger.warning(f"Response received from {addr}, expected {self.host}:{self.port}")
+                if addr[0] != self.host_ip:
+                    logger.warning(f"Response received from {addr}, expected {self.host}:{self.port} ({self.host_ip})")
                     continue
                 
                 return response
